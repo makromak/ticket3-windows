@@ -1,5 +1,5 @@
 Ticket 3 — Fixing the Network on the Windows VM
-Arsen Yermakanov, CYB-5 · 15.12.2026
+Arsen Yermakanov,Ashkeyev Kazhymurat CYB-5 · 15.12.2026
 The Linux part was skipped — per the instructor, only the Windows part is done.
 Problem
 The Windows VM (UTM) has no network: `ping 8.8.8.8` returns "transmit failed. General failure".
