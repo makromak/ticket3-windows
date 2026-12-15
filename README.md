@@ -1,48 +1,48 @@
-# Тикет 3 — починка сети Windows-виртуалки
+# Ticket 3 — Fixing the Network on the Windows VM
 
-Арсен Ермаканов, CYB-5 · 15.12.2026
+Arsen Yermakanov, CYB-5 · 15.12.2026
 
-Часть с Linux не делалась — по указанию преподавателя делаем только Windows.
+The Linux part was skipped — per the instructor, only the Windows part is done.
 
-## Проблема
+## Problem
 
-В Windows-виртуалке (UTM) не работает сеть: `ping 8.8.8.8` выдаёт «transmit failed. General failure».
+The Windows VM (UTM) has no network: `ping 8.8.8.8` returns "transmit failed. General failure".
 
-## Шаг 1. Проверка IP
+## Step 1. Check the IP address
 
-`ipconfig` — у адаптера Ethernet адрес 169.254.114.117 и нет IPv4-шлюза. Такой адрес Windows ставит сама, когда не получила IP от DHCP.
+`ipconfig` — the Ethernet adapter has the address 169.254.114.117 and no IPv4 gateway. Windows assigns a 169.254.x.x address by itself when it fails to get an IP from DHCP.
 
-![Шаг 1](step1.png)
+![Step 1](step1.png)
 
-## Шаг 2. Поиск причины
+## Step 2. Find the cause
 
-`ipconfig -renew` не сработал («no adapter is in the state permissible»). `netsh interface ip show config` показал причину: у адаптера Ethernet `DHCP enabled: No`.
+`ipconfig -renew` failed ("no adapter is in the state permissible for this operation"). `netsh interface ip show config` showed the cause: the Ethernet adapter has `DHCP enabled: No`.
 
-![Шаг 2](step2.png)
+![Step 2](step2.png)
 
-## Шаг 3. Включение DHCP
+## Step 3. Enable DHCP
 
 ```
 netsh interface ip set address ethernet dhcp
 netsh interface ip set dns ethernet dhcp
 ```
 
-Обе команды выполнились без ошибок.
+Both commands completed without errors.
 
-![Шаг 3](step3.png)
+![Step 3](step3.png)
 
-## Шаг 4. Проверка нового IP
+## Step 4. Check the new IP address
 
-`ipconfig` — теперь IPv4 192.168.64.4, маска 255.255.255.0, шлюз 192.168.64.1.
+`ipconfig` — now IPv4 is 192.168.64.4, subnet mask 255.255.255.0, gateway 192.168.64.1.
 
-![Шаг 4](step4.png)
+![Step 4](step4.png)
 
-## Шаг 5. Проверка интернета
+## Step 5. Check the internet connection
 
-`ping 134744072` (это 8.8.8.8 в числовом виде) — пришли ответы от 8.8.8.8, сеть работает.
+`ping 134744072` (this is 8.8.8.8 written as a single number) — replies came back from 8.8.8.8, the network works.
 
-![Шаг 5](step5.png)
+![Step 5](step5.png)
 
-## Итог
+## Result
 
-На адаптере был выключен DHCP, поэтому Windows не получала IP. После включения DHCP для адреса и DNS виртуалка получила адрес и выходит в интернет.
+DHCP was disabled on the network adapter, so Windows could not get an IP address. After enabling DHCP for both the address and DNS, the VM got an IP and can reach the internet.
